@@ -333,7 +333,7 @@
         var g = gs[gi]; var r = g.subs[0];
         var cover = out.addPage([612, 792]);
         cover.drawText('Section 3 Supporting Documents', { x: 60, y: 660, size: 13, font: font, color: PDF.rgb(0.35, 0.4, 0.46) });
-        cover.drawText(latin(g.name).slice(0, 60), { x: 60, y: 620, size: 24, font: bold, color: PDF.rgb(0.06, 0.3, 0.5) });
+        cover.drawText(latin(g.name).slice(0, 60), { x: 60, y: 620, size: 24, font: bold, color: PDF.rgb(0.122, 0.22, 0.392) });
         cover.drawText('Quarter ' + q + ' ' + y + ' (' + MONTHS[q - 1] + ')', { x: 60, y: 590, size: 13, font: font });
         cover.drawText('Submitted ' + fmtDate(r.created) + (r.rep ? ' by ' + latin(r.rep).slice(0, 50) : ''), { x: 60, y: 570, size: 11, font: font });
         var ty = 530;
