@@ -506,17 +506,28 @@
       var font = await doc.embedFont(PDF.StandardFonts.Helvetica);
       var bold = await doc.embedFont(PDF.StandardFonts.HelveticaBold);
       var W = 612; var H = 792; var M = 40; var cols = [125, 115, 140, 152]; var heads = ['Case ID', 'Scope Type', 'Current Milestone Goal', 'Foto del Proyecto'];
-      var perPage = 7; var rowH = 88; var headH = 24; var top = H - M - 54;
+      var logo = null;
+      try { var lr = await fetch('/img/byrdson-logo.jpg'); if (lr.ok) logo = await doc.embedJpg(new Uint8Array(await lr.arrayBuffer())); } catch (e) { logo = null; }
+      var logoH = logo ? 46 : 0; var logoGap = logo ? 12 : 0;
+      var perPage = 7; var headH = 26; var top = H - M - 54 - logoH - logoGap;
+      var rowH = Math.min(88, Math.floor((top - headH - 40) / perPage));
+      var capH = bold.heightAtSize(10, { descender: false });
       var line = PDF.rgb(0.6, 0.64, 0.7);
       var pages = Math.max(1, Math.ceil(cases.length / perPage));
       for (var p = 0; p < pages; p++) {
         var page = doc.addPage([W, H]);
         var t1 = 'Reporte Trimestral ' + y;
-        page.drawText(t1, { x: (W - bold.widthOfTextAtSize(t1, 15)) / 2, y: H - M - 14, size: 15, font: bold });
-        page.drawText(RANGE_ES[q - 1], { x: (W - font.widthOfTextAtSize(RANGE_ES[q - 1], 12)) / 2, y: H - M - 32, size: 12, font: font });
+        var ty = H - M - logoH - logoGap;
+        if (logo) { var lw = logo.width * (logoH / logo.height); page.drawImage(logo, { x: (W - lw) / 2, y: H - M - logoH, width: lw, height: logoH }); }
+        page.drawText(t1, { x: (W - bold.widthOfTextAtSize(t1, 15)) / 2, y: ty - 14, size: 15, font: bold });
+        page.drawText(RANGE_ES[q - 1], { x: (W - font.widthOfTextAtSize(RANGE_ES[q - 1], 12)) / 2, y: ty - 32, size: 12, font: font });
         var x = M;
         page.drawRectangle({ x: M, y: top - headH, width: W - 2 * M, height: headH, color: PDF.rgb(0.9, 0.93, 0.96), borderColor: line, borderWidth: 0.8 });
-        heads.forEach(function (t, i) { page.drawText(t, { x: x + 6, y: top - headH + 8, size: 10, font: bold }); x += cols[i]; });
+        heads.forEach(function (t, i) {
+          page.drawText(t, { x: x + (cols[i] - bold.widthOfTextAtSize(t, 10)) / 2, y: top - headH + (headH - capH) / 2, size: 10, font: bold });
+          x += cols[i];
+          if (i < heads.length - 1) page.drawLine({ start: { x: x, y: top - headH }, end: { x: x, y: top }, thickness: 0.8, color: line });
+        });
         var rows = cases.slice(p * perPage, (p + 1) * perPage);
         for (var r = 0; r < rows.length; r++) {
           var c = rows[r]; var ry = top - headH - (r + 1) * rowH;
